@@ -2947,12 +2947,6 @@ static void printRecurrenceKind(raw_ostream &OS, const RecurKind &Kind) {
   case RecurKind::FMaxNum:
     OS << "fmaxnum";
     break;
-  case RecurKind::FMinSelectNoFMF:
-    OS << "fmin-select-nofmf";
-    break;
-  case RecurKind::FMaxSelectNoFMF:
-    OS << "fmax-select-nofmf";
-    break;
   case RecurKind::FMinimum:
     OS << "fminimum";
     break;
@@ -4564,6 +4558,11 @@ InstructionCost VPBranchOnMaskRecipe::computeCost(ElementCount VF,
 
 void VPPredInstPHIRecipe::execute(VPTransformState &State) {
   llvm_unreachable("recipe must be removed when dissolving replicate region");
+}
+
+bool VPPredInstPHIRecipe::usesScalars(const VPValue *Op) const {
+  assert(is_contained(operands(), Op) && "Op must be an operand of the recipe");
+  return vputils::onlyScalarValuesUsed(this);
 }
 
 #if !defined(NDEBUG) || defined(LLVM_ENABLE_DUMP)
